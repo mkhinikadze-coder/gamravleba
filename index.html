@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>გამრავლების თავგადასავალი</title>
+<meta name="claude:search" content="ქართული საბავშვო თამაში გამრავლების ტაბულის სასწავლად. ბავშვი ირჩევს თემას, გადის ტურებს, აგროვებს ვარსკვლავებს და ხედავს ფეიერვერკს. Multiplication table game for kids in Georgian.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#dff3ff;--ink:#1d2b53;--card:#fff;--hi:#ff7a1a;color-scheme:light}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;text-align:center}
+main{max-width:440px;margin:auto;padding:16px}
+h1{font-size:1.6rem;margin:8px 0}
+button{font:inherit;font-weight:700;border:0;border-bottom:5px solid #0003;border-radius:18px;background:var(--card);color:var(--ink);padding:14px;font-size:1.2rem;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.hero{font-size:5rem;margin:6px}
+.q{font-size:3.4rem;font-weight:800;margin:8px}
+#msg{min-height:3.2em;font-size:1.15rem;font-weight:700}
+.on{outline:4px solid var(--hi)}
+button:disabled{opacity:.45}
+.shake{animation:s .4s}
+@keyframes s{25%{transform:translateX(-12px) rotate(-8deg)}75%{transform:translateX(12px) rotate(8deg)}}
+canvas{position:fixed;inset:0;pointer-events:none;width:100%;height:100%}
+@media(prefers-color-scheme:dark){:root{--bg:#101a3a;--ink:#f2f5ff;--card:#27356b;color-scheme:dark}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<canvas id="fx"></canvas>
+<script>
+const T=[
+ {n:'კოსმოსი',h:'👽',f:['🚀','🪐','👾','🌟']},
+ {n:'ჯუნგლი',h:'🐵',f:['🦁','🐘','🦜','🐸']},
+ {n:'ზღვა',h:'🐙',f:['🐬','🐳','🦀','🐠']},
+ {n:'ტკბილეული',h:'🧁',f:['🍭','🍩','🍓','🍦']}];
+const good=['ყოჩაღ! 👏','გენიოსი ხარ! 🧠','სუპერ! 🚀','ჩემპიონი! 🏆','ზუსტად! 🎯'];
+const bad=['უი! ციფრებმა ფეხები აურიეს 🙃','კატამ კლავიატურაზე გაიარა? 🐱','თითქმის! კალკულატორიც კი დაიბნა 🤖','ოპა! პასუხი სხვა პლანეტაზე გაფრინდა 🛸','ბანანზე ფეხი დაგიცურდა 🍌'];
+const $=id=>document.getElementById(id);
+const rnd=a=>a[Math.random()*a.length|0];
+const mix=a=>a.sort(()=>Math.random()-.5);
+let S={t:0,open:1,stars:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('gm')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('gm',JSON.stringify(S))}catch(e){}};
+let R,list,i,miss,cur,ac;
+
+function home(){
+ const th=T[S.t];
+ $('app').innerHTML=`<div class="hero">${th.h}</div><h1>გამრავლების თავგადასავალი</h1><p>აირჩიე სამყარო:</p><div class="grid">${T.map((t,k)=>`<button class="${k==S.t?'on':''}" onclick="S.t=${k};save();home()">${t.h} ${t.n}</button>`).join('')}</div><p>აირჩიე ტური:</p><div class="grid">${[1,2,3,4,5,6,7,8,9].map(r=>`<button ${r>S.open?'disabled':''} onclick="start(${r})">${r>S.open?'🔒':''} ${r==9?'სუპერ ფინალი':'ტური '+r+' (×'+(r+1)+')'}<br>${'⭐'.repeat(S.stars[r]||0)||'　'}</button>`).join('')}</div>`;
+}
+function start(r){
+ R=r;i=0;miss=0;
+ list=mix([1,2,3,4,5,6,7,8,9,10]).map(b=>[r==9?2+(Math.random()*8|0):r+1,b]);
+ ask();
+}
+function ask(){
+ const [a,b]=list[i];cur=a*b;
+ const o=new Set([cur]);
+ mix([cur+a,cur-a,cur+b,cur+1,cur-1,cur+10]).forEach(x=>{if(o.size<4&&x>0)o.add(x)});
+ $('app').innerHTML=`<button onclick="home()">🏠 მთავარი</button><p>კითხვა ${i+1} / ${list.length}</p><div class="hero" id="hero">${T[S.t].h}</div><div class="q">${a} × ${b} = ?</div><div class="grid">${mix([...o]).map(x=>`<button onclick="pick(this,${x})">${x}</button>`).join('')}</div><div id="msg"></div>`;
+}
+function pick(btn,x){
+ ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+ if(x==cur){
+  document.querySelectorAll('.grid button').forEach(e=>e.disabled=true);
+  $('hero').textContent=rnd(T[S.t].f)+'🎉';
+  $('msg').textContent=rnd(good);
+  clap();fire();
+  setTimeout(()=>{if(!$('hero'))return;++i<list.length?ask():end()},1500);
+ }else{
+  miss++;btn.disabled=true;
+  const [a,b]=list[i];
+  if(list.length<15&&!list[i].again){const c=[a,b];c.again=1;list[i].again=1;list.push(c)}
+  $('hero').textContent='🤪';
+  $('hero').classList.remove('shake');void $('hero').offsetWidth;$('hero').classList.add('shake');
+  $('msg').textContent=rnd(bad)+` დაფიქრდი: ${a} × ${b} არის ${a}, აღებული ${b}-ჯერ.`;
+  tone(300,0,.2);tone(180,.2,.4);
+ }
+}
+function end(){
+ const s=miss==0?3:miss<=3?2:1;
+ S.stars[R]=Math.max(s,S.stars[R]||0);
+ S.open=Math.max(S.open,Math.min(9,R+1));save();
+ $('app').innerHTML=`<div class="hero">🏆${T[S.t].h}</div><h1>ტური გავლილია!</h1><div class="q">${'⭐'.repeat(s)}</div><p>შეცდომები: ${miss}</p><div class="grid"><button onclick="start(${R})">თავიდან 🔁</button><button onclick="${R<9?`start(${R+1})`:'home()'}">${R<9?'შემდეგი ტური ▶️':'მთავარი 🏠'}</button></div><button onclick="home()">🏠 მთავარი</button>`;
+ clap();fire();setTimeout(fire,600);
+}
+function tone(f,d,l){
+ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+d;
+ o.frequency.value=f;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+l);
+ o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+l);
+}
+function clap(){
+ const n=ac.sampleRate*.05,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+ for(let k=0;k<n;k++)d[k]=(Math.random()*2-1)*(1-k/n)**3;
+ for(let k=0;k<22;k++){const s=ac.createBufferSource();s.buffer=buf;s.connect(ac.destination);s.start(ac.currentTime+k*.05+Math.random()*.04)}
+}
+let P=[],run=false;
+function fire(){
+ const c=$('fx');c.width=innerWidth;c.height=innerHeight;
+ for(let k=0;k<3;k++){const x=Math.random()*c.width,y=80+Math.random()*c.height/2,h=Math.random()*360;
+  for(let j=0;j<40;j++){const a=j/40*6.283,v=2+Math.random()*3;P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:60,h})}}
+ if(!run){run=true;draw()}
+}
+function draw(){
+ const c=$('fx'),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
+ P=P.filter(p=>p.l-->0);
+ P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;g.fillStyle=`hsl(${p.h} 100% 55%)`;g.beginPath();g.arc(p.x,p.y,3,0,7);g.fill()});
+ if(P.length)requestAnimationFrame(draw);else run=false;
+}
+home();
+</script>
+</body>
+</html>
