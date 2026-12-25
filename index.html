@@ -6,29 +6,35 @@
 <title>გამრავლების თავგადასავალი</title>
 <meta name="claude:search" content="ქართული საბავშვო თამაში გამრავლების ტაბულის სასწავლად: ციფრი-მონსტრები, ტურები, ვარსკვლავები, სასწავლი რეჟიმი და ფეიერვერკი. Multiplication game for kids in Georgian.">
 <style>
-:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#fff3b8;--dot:#ffd84d;--ink:#31135e;--card:#fff;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#24104a;--dot:#3b1d73;--ink:#fff6d6;--card:#4a2a8a;color-scheme:dark}}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--ink:#fdfcf2;color-scheme:dark;background:#8a5a2b}
 *{box-sizing:inherit}
-body{margin:0;min-height:100vh;background:radial-gradient(var(--dot) 3px,transparent 4px) 0 0/34px 34px,var(--bg);color:var(--ink);font-family:ui-rounded,system-ui,sans-serif;text-align:center}
-main{max-width:460px;margin:auto;padding:14px}
-h1{font-size:1.7rem;margin:6px}
-button{font:inherit;font-weight:800;color:var(--ink);background:var(--card);border:3px solid var(--ink);border-radius:20px;box-shadow:0 5px 0 var(--ink);padding:12px;font-size:1.15rem;cursor:pointer}
-button:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
-button:disabled{opacity:.4}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+body{margin:0;min-height:100vh;border:10px solid #a8713a;border-radius:14px;background:radial-gradient(circle at 20% 15%,#ffffff14,transparent 45%),radial-gradient(circle at 85% 70%,#ffffff10,transparent 40%),#22493a;color:var(--ink);font-family:ui-rounded,"Comic Sans MS",system-ui,sans-serif;text-align:center;text-shadow:0 0 2px #ffffff80,1px 1px 0 #ffffff30}
+main{max-width:460px;margin:auto;padding:12px}
+h1{font-size:1.7rem;margin:6px;color:#ffe66d;transform:rotate(-2deg)}
+button,input{font:inherit;font-weight:800;color:var(--ink);background:#ffffff0d;border:3px dashed #fdfcf2;border-radius:22px 14px 24px 12px;padding:12px;font-size:1.15rem}
+input{width:100%;text-align:center}
+button{cursor:pointer}
+button:active{transform:scale(.93) rotate(-3deg)}
+button:disabled{opacity:.35}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
 .g3{grid-template-columns:1fr 1fr 1fr}
-.on{background:#ffcf33;color:#31135e}
-.m{width:150px;height:150px;animation:hop 1.6s ease-in-out infinite}
+.g button:nth-child(4n+1){border-color:#ff9ec4;color:#ffc2da}
+.g button:nth-child(4n+2){border-color:#8fd8ff;color:#bde9ff}
+.g button:nth-child(4n+3){border-color:#ffe66d;color:#fff0a0}
+.g button:nth-child(4n){border-color:#a8f0a0;color:#cdf8c8}
+.g button.on{background:#ffe66d;color:#22493a;text-shadow:none}
+.m{width:150px;height:150px;animation:hop 1.6s ease-in-out infinite;filter:drop-shadow(0 0 3px #fff9)}
 .g .m{width:70px;height:70px;animation:none}
 @keyframes hop{50%{transform:translateY(-10px) rotate(4deg)}}
 .win{animation:spin .8s 2}
-@keyframes spin{to{transform:rotate(360deg) scale(1)}50%{transform:rotate(180deg) scale(1.3)}}
+@keyframes spin{50%{transform:rotate(180deg) scale(1.3)}to{transform:rotate(360deg)}}
 .no{animation:wob .25s 4}
 @keyframes wob{25%{transform:rotate(-20deg)}75%{transform:rotate(20deg)}}
-.q{font-size:3.4rem;font-weight:900}
-#msg{min-height:4.5em;font-size:1.15rem;font-weight:800}
+.q{font-size:3.6rem;font-weight:900;color:#fff}
+#msg{min-height:4.5em;font-size:1.15rem;font-weight:800;color:#ffe66d}
 .big{font-size:3rem;display:block;animation:hop .6s infinite}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
@@ -40,7 +46,7 @@ const W=[['🚀','კოსმოსი','🪐👽🌟🛸'],['🌴','ჯუნ�
 const good=[['🥳','ყოჩაღ!'],['🤩','ვაუ, ტვინი ანათებს!'],['💃','ციფრები ცეკვავენ!'],['🦸','სუპერგმირი ხარ!'],['🎸','როკვარსკვლავი!']];
 const bad=[['🙈','უი! ციფრებმა ადგილები აურიეს!'],['🐔','ქათამმაც გაიკვირვა: კო-კო?!'],['🍌','ბანანზე ფეხი დაგიცურდა!'],['😹','კატამ იცინა, მაგრამ შენ შეძლებ!'],['🧦','პასუხი წინდაში დაიმალა!']];
 const $=x=>document.getElementById(x),rnd=a=>a[Math.random()*a.length|0],mix=a=>a.sort(()=>Math.random()-.5);
-const fresh=()=>({t:0,open:1,stars:{},coins:0,mute:false});
+const fresh=()=>({t:0,open:1,stars:{},coins:0,mute:false,name:''});
 let S=fresh();
 try{Object.assign(S,JSON.parse(localStorage.getItem('gm')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('gm',JSON.stringify(S))}catch(e){}};
@@ -52,7 +58,7 @@ function mon(n){
 }
 function home(){
  const total=Object.values(S.stars).reduce((a,b)=>a+b,0);
- show(`<h1>გამრავლების თავგადასავალი</h1>${mon(1+Math.random()*10|0)}<h3>⭐ ${total}/27　🪙 ${S.coins}</h3><div class="g">${W.map((w,k)=>`<button class="${k==S.t?'on':''}" onclick="S.t=${k};save();home()">${w[0]} ${w[1]}</button>`).join('')}</div><div class="g g3">${[1,2,3,4,5,6,7,8,9].map(r=>`<button ${r>S.open?'disabled':''} onclick="start(${r})">${r>S.open?'🔒':r==9?'👑':'×'+(r+1)}<br><small>${'⭐'.repeat(S.stars[r]||0)||'☆☆☆'}</small></button>`).join('')}</div><div class="g"><button onclick="learn(2)">📚 ვისწავლოთ</button><button onclick="friends()">👾 მეგობრები</button><button onclick="S.mute=!S.mute;save();home()">${S.mute?'🔇 ხმა გამორთულია':'🔊 ხმა ჩართულია'}</button><button onclick="ask_reset()">🔄 თავიდან დაწყება</button></div>`);
+ show(`<h1>${S.name?'გამარჯობა, '+S.name+'! 💛':'გამრავლების თავგადასავალი'}</h1><input maxlength="14" placeholder="✏️ რა გქვია?" value="${S.name}" onchange="S.name=this.value.replace(/[<>&&quot;]/g,'');save();home()">${mon(1+Math.random()*10|0)}<h3>⭐ ${total}/27　🪙 ${S.coins}</h3><div class="g">${W.map((w,k)=>`<button class="${k==S.t?'on':''}" onclick="S.t=${k};save();home()">${w[0]} ${w[1]}</button>`).join('')}</div><div class="g g3">${[1,2,3,4,5,6,7,8,9].map(r=>`<button ${r>S.open?'disabled':''} onclick="start(${r})">${r>S.open?'🔒':r==9?'👑':'×'+(r+1)}<br><small>${'⭐'.repeat(S.stars[r]||0)||'☆☆☆'}</small></button>`).join('')}</div><div class="g"><button onclick="learn(2)">📚 ვისწავლოთ</button><button onclick="friends()">👾 მეგობრები</button><button onclick="S.mute=!S.mute;save();home()">${S.mute?'🔇 ხმა გამორთულია':'🔊 ხმა ჩართულია'}</button><button onclick="ask_reset()">🔄 თავიდან დაწყება</button></div>`);
 }
 function ask_reset(){show(`<span class="big">🤔</span><h1>ყველაფერი წავშალოთ?</h1><p>ტურები, ვარსკვლავები და მონეტები თავიდან დაიწყება.</p><div class="g"><button onclick="home()">არა, დავტოვოთ</button><button onclick="S=fresh();save();home()">კი, წავშალოთ</button></div>`)}
 function learn(n){
@@ -84,25 +90,33 @@ function pick(el,x){
   play('win');fire();
   const at=L;setTimeout(()=>{if(L!==at||!m.isConnected)return;++i<L.length?ask():end()},1700);
  }else{
-  miss++;streak=0;el.disabled=true;
+  miss++;streak=0;el.disabled=true;q.tries=(q.tries||0)+1;
   if(!q.again&&L.length<15){q.again=1;L.push({a:q.a,b:q.b,again:1})}
   const [e,t]=rnd(bad);m.setAttribute('class','m');void m.getBoundingClientRect();m.setAttribute('class','m no');
-  $('msg').innerHTML=`<span class="big">${e}</span>${t} კიდევ სცადე!`;
+  $('msg').innerHTML=`<span class="big">${e}</span>${t}<br>შეცდომით ტვინი იზრდება 🌱 კიდევ სცადე!`;
+  if(q.tries>1){const h=$('msg').innerHTML;hint();$('msg').innerHTML=h+'<br>ერთად დავთვალოთ 🤝<br>'+$('msg').innerHTML}
   play('lose');
  }
 }
 function end(){
  const s=miss==0?3:miss<=3?2:1;
  S.stars[R]=Math.max(s,S.stars[R]||0);S.open=Math.max(S.open,Math.min(9,R+1));save();
- show(`<span class="big">🏆🎉</span><h1>ტური გავლილია!</h1>${mon(R+1)}<h2>ახალი მეგობარი შემოგიერთდა!</h2><div class="q">${'⭐'.repeat(s)}</div><div class="g"><button onclick="start(${R})">🔁 თავიდან</button><button onclick="${R<9?`start(${R+1})`:'friends()'}">${R<9?'▶️ შემდეგი':'👾 მეგობრები'}</button></div>${home_b}`);
+ show(`<span class="big">🏆🎉</span><h1>ვამაყობ შენით${S.name?', '+S.name:''}! 🤗</h1>${mon(R+1)}<h2>ახალი მეგობარი შემოგიერთდა!</h2><div class="q">${'⭐'.repeat(s)}</div><div class="g"><button onclick="start(${R})">🔁 თავიდან</button><button onclick="${R<9?`start(${R+1})`:'friends()'}">${R<9?'▶️ შემდეგი':'👾 მეგობრები'}</button></div>${home_b}`);
  play('win');fire();setTimeout(fire,500);setTimeout(fire,1000);
 }
-const A={win:new Audio('win.mp3'),lose:new Audio('lose.mp3')};
+const SAY={
+ win:['Very good! You are a superstar!','Yay! High five, my friend!','Wow! Your brain is on fire!','Amazing! I love it!','Woohoo! You rock!','Brilliant! Even my pet banana is clapping!'],
+ lose:['Oopsie daisy! Try again, sweetie!','Uh oh! The numbers are playing hide and seek!','Silly chicken! Not that one. You can do it!','Whoops! My socks are confused too! One more time!','Almost! I still love you! Try again!']};
 function play(k){
- if(S.mute)return;
- Object.values(A).forEach(x=>x.pause());
- A[k].currentTime=0;A[k].play().catch(()=>{});
+ if(S.mute||!window.speechSynthesis)return;
+ const u=new SpeechSynthesisUtterance(rnd(SAY[k]));
+ u.lang='en-US';u.pitch=1.4;u.rate=1;
+ const v=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en'));
+ const f=v.find(v=>/Samantha|Google US English|Ava|Jenny|Aria/.test(v.name))||v[0];
+ if(f)u.voice=f;
+ speechSynthesis.cancel();speechSynthesis.speak(u);
 }
+if(window.speechSynthesis)speechSynthesis.getVoices();
 let P=[],run=false;
 function fire(){
  const c=$('fx');c.width=innerWidth;c.height=innerHeight;
